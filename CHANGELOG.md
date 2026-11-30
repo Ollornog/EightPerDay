@@ -6,8 +6,13 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Security
+
+- **A `data-href` opens only on the page's own origin** (CodeQL `js/xss-through-dom`, C22 #160). The vendored `c22.js` takes over C22's `safeHref` guard for the double click on an explorer row or merged cell: a `javascript:` or `data:` target, another site or a protocol-relative `//host` opens nothing. Only that part of C22 is taken over, not a full re-vendor.
+
 ### Changed
 
+- Test kit synced to 0.81.0. Since kit 0.78 the Go tool module lives in `audit/` instead of `.github/audit/` (GitHub rejects Dependabot gomod updates below `.github/`): `dependabot.yml`, `audit.yml` (`go -C audit …`) and `tests/test_repo.py` follow.
 - Test kit synced to 0.59.1 (fast pre-push); nightly repeat run `nightly-repeat` enabled (CI gets `workflow_call`).
 - Docs fast lane: a classifier job runs `scripts/_nur_text.sh`; on a text-only PR the image check and the audit skip
   (a skipped job is a green check; the `if:` is the fail-safe form checked by the kit). Push, schedule and manual runs
