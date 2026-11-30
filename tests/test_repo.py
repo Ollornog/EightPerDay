@@ -80,7 +80,7 @@ check("scripts are executable", hygiene.pruefe_ausfuehrbar(str(ROOT), [
 check("required files present", hygiene.pruefe_pflichtdateien(str(ROOT), [
     "LICENSE", "README.md", "i18n/README.de.md", "CHANGELOG.md", "SECURITY.md", "i18n/SECURITY.de.md",
     "CODE_OF_CONDUCT.md", "i18n/CODE_OF_CONDUCT.de.md", "CONTRIBUTING.md", "i18n/CONTRIBUTING.de.md",
-    "assets/logo.png", "assets/LICENSE-icon.md", ".gitignore", ".github/dependabot.yml", ".github/audit/go.mod",
+    "assets/logo.png", "assets/LICENSE-icon.md", ".gitignore", ".github/dependabot.yml", "audit/go.mod",
     ".github/workflows/ci.yml", ".github/workflows/audit.yml", ".github/workflows/release.yml",
     "go.mod", "internal/version/version.go", "scripts/check.sh", "scripts/_residue_check.sh",
     "scripts/_backlog.py", "tests/_kit/hygiene.py", "tests/_kit/backlog.py", "backlog/README-KONVENTION.md"]))
@@ -96,7 +96,7 @@ r.check("CODE_OF_CONDUCT.md stays pure", coc.startswith("# Contributor Covenant 
 r.check("CODE_OF_CONDUCT.md names the contact", "eightperday-github@ollornog.de" in coc)
 
 # ---- Go variant of the kit
-check("check tools pinned in .github/audit/go.mod", golang.pruefe_go_werkzeuge(str(ROOT)))
+check("check tools pinned in audit/go.mod", golang.pruefe_go_werkzeuge(str(ROOT)))
 check("Dependabot covers every go.mod and Dockerfile", golang.pruefe_dependabot_go(str(ROOT), FILES))
 check("check.sh calls the Go part of the gate", golang.pruefe_go_check_verdrahtet(str(ROOT)))
 
