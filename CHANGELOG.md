@@ -8,6 +8,7 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Security
 
+- **Login redirect target pinned by test** (CodeQL `go/unvalidated-url-redirection` on `loginPage`, dismissed as a false positive). `safeNext` already reduces every `next` to a path on this site; `TestSafeNextRefusesEveryOffSiteForm` now feeds it `//host`, `/\host`, `https://…`, `%2F%2F`, backslash forms and control characters and asserts none leaves the site.
 - **A `data-href` opens only on the page's own origin** (CodeQL `js/xss-through-dom`, C22 #160). The vendored `c22.js` takes over C22's `safeHref` guard for the double click on an explorer row or merged cell: a `javascript:` or `data:` target, another site or a protocol-relative `//host` opens nothing. Only that part of C22 is taken over, not a full re-vendor.
 
 ### Changed

@@ -780,3 +780,23 @@ func TestFormatMinutes(t *testing.T) {
 		}
 	}
 }
+
+// TestSafeNextRefusesEveryOffSiteForm pins the claim behind the dismissed CodeQL alert on loginPage:
+// whatever the query carries, the redirect target is a path on this site.
+func TestSafeNextRefusesEveryOffSiteForm(t *testing.T) {
+	attacks := []string{
+		"//evil.example", "///evil.example", "/\\evil.example", "\\\\evil.example", "\\evil.example",
+		"https://evil.example/", "http://evil.example", "HTTPS://evil.example", "javascript:alert(1)", "data:text/html,x",
+		"%2F%2Fevil.example", "%2f%2fevil.example", "/%2F%2Fevil.example/../..", " //evil.example", "\t//evil.example",
+		"/\t/evil.example", "/\n/evil.example", "/\r/evil.example", "/\x00/evil.example", "/\x7f/evil.example",
+		"/\\/evil.example", "/ok\r\nSet-Cookie: x=y", "mailto:a@evil.example", "evil.example", "@evil.example", "?next=//evil.example",
+	}
+	for _, next := range attacks {
+		got := safeNext(next)
+		parsed, err := url.Parse(got)
+		if err != nil || parsed.Host != "" || parsed.Scheme != "" || !strings.HasPrefix(got, "/") ||
+			strings.HasPrefix(got, "//") || strings.HasPrefix(got, "/\\") || strings.ContainsAny(got, "\r\n\t\x00") {
+			t.Errorf("safeNext(%q) = %q leaves the site", next, got)
+		}
+	}
+}
