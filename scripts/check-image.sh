@@ -63,4 +63,14 @@ setup="$(curl -fsS "$base${link#http://localhost:8080}")" || fail "the one-time 
 [[ "$setup" == *'data-setup'* ]] || fail "the one-time link does not show the setup"
 user="$(docker inspect -f '{{.Config.User}}' "$image")"
 [[ "$user" == 65532:65532 ]] || fail "the image runs as $user"
-echo "✓ image: healthy, read-only, without capabilities, no link in the log, the first link from the console, the sign-in with its CSP"
+
+# Baseline of the running container: the base image has to bring what the program takes for granted. There is no shell
+# and no network here; the files are read out with docker cp, the user from the process table of the running container.
+# The program loads Europe/Berlin from the system (no time/tzdata embedded) and trusts the system CA bundle.
+uids="$(docker top "$app" -eo pid,uid | tail -n +2 | awk '{print $2}' | tr -d ' ' | sort -u | tr '\n' ' ')"
+[[ "$uids" == '65532 ' ]] || fail "the process does not run as 65532 only (uids: ${uids:-none})"
+zone="$(docker cp "$app":/usr/share/zoneinfo/Europe/Berlin - 2>/dev/null | head -c 600 | tr -d '\0')" || true
+[[ "$zone" == *TZif* ]] || fail "the image has no time zone data for Europe/Berlin (LoadLocation would fail)"
+roots="$(docker cp "$app":/etc/ssl/certs/ca-certificates.crt - 2>/dev/null | head -c 20000 | tr -d '\0')" || true
+[[ "$roots" == *'BEGIN CERTIFICATE'* ]] || fail "the image has no CA certificates (TLS to the identity provider would fail)"
+echo "✓ image: healthy, read-only, without capabilities, no link in the log, the first link from the console, the sign-in with its CSP, process 65532, Berlin zone data, CA bundle"

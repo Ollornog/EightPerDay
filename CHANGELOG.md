@@ -13,6 +13,7 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Changed
 
+- `scripts/check-image.sh` accepts the base image of the running container: the process runs as 65532 only, `Europe/Berlin` zone data and the CA bundle are present (the program embeds neither). With that check `docker` joins `AUTO_OEKO`, so Dependabot updates of the base images merge on a green CI. Mutation: an image without zone data, without CA certificates, or a process running as root turns the check red.
 - Test kit synced to 0.81.0. Since kit 0.78 the Go tool module lives in `audit/` instead of `.github/audit/` (GitHub rejects Dependabot gomod updates below `.github/`): `dependabot.yml`, `audit.yml` (`go -C audit …`) and `tests/test_repo.py` follow.
 - Test kit synced to 0.59.1 (fast pre-push); nightly repeat run `nightly-repeat` enabled (CI gets `workflow_call`).
 - Docs fast lane: a classifier job runs `scripts/_nur_text.sh`; on a text-only PR the image check and the audit skip
