@@ -517,6 +517,26 @@ func TestTwoEmployersAndIncomeOnAPhone(t *testing.T) {
 	b.shot("all-employers")
 }
 
+// Fast typing right after a field got the focus is not overwritten: the field selects its content on a tick after the
+// focus, and a key typed before that tick used to be selected and replaced by the next one ("3v" became "v").
+func TestTypingBeforeTheFocusTickIsKept(t *testing.T) {
+	b := setup(t)
+	b.signUp("ina", false)
+	b.addEmployer("Ski school", "schedule", "6")
+	b.open("/")
+	b.must(`document.activeElement?.matches('input[data-cell]')`, "a field has the focus")
+	got := b.eval(`(async () => {
+		const input = document.activeElement;
+		input.blur(); input.focus();
+		input.value = '3';
+		await new Promise((done) => setTimeout(done, 150));
+		return input.selectionEnd - input.selectionStart;
+	})()`)
+	if got != "0" && got != "0.0" {
+		t.Fatalf("what was typed before the focus tick is selected (%s characters), the next key would replace it", got)
+	}
+}
+
 // A ski instructor's week with the keyboard alone: whole days as hours, a morning or an afternoon with a letter behind
 // the hours, and half a day of leave with an afternoon of work. Each day is its value and Enter, a half day one key
 // more; the lines show what was typed, and the week of every employer pays the halves.

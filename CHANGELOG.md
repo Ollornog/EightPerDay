@@ -11,6 +11,10 @@ All notable changes to this project are documented in this file. The format foll
 - **Login redirect target pinned by test** (CodeQL `go/unvalidated-url-redirection` on `loginPage`, dismissed as a false positive). `safeNext` already reduces every `next` to a path on this site; `TestSafeNextRefusesEveryOffSiteForm` now feeds it `//host`, `/\host`, `https://…`, `%2F%2F`, backslash forms and control characters and asserts none leaves the site.
 - **A `data-href` opens only on the page's own origin** (CodeQL `js/xss-through-dom`, C22 #160). The vendored `c22.js` takes over C22's `safeHref` guard for the double click on an explorer row or merged cell: a `javascript:` or `data:` target, another site or a protocol-relative `//host` opens nothing. Only that part of C22 is taken over, not a full re-vendor.
 
+### Fixed
+
+- **A key typed right after a field gets the focus is no longer replaced by the next one.** The sheet selects a field's content one tick after the focus (a click sets its caret later); a key typed before that tick was selected and overwritten by the next (`3v` became `v`). It now selects only if nothing was typed meanwhile. Found through a flaky `TestHalfDaysWithTheKeyboard` on a slow runner; pinned by `TestTypingBeforeTheFocusTickIsKept` (red without the fix).
+
 ### Changed
 
 - `scripts/check-image.sh` accepts the base image of the running container: the process runs as 65532 only, `Europe/Berlin` zone data and the CA bundle are present (the program embeds neither). With that check `docker` joins `AUTO_OEKO`, so Dependabot updates of the base images merge on a green CI. Mutation: an image without zone data, without CA certificates, or a process running as root turns the check red.
