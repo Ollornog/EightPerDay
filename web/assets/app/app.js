@@ -271,7 +271,9 @@
     // typed (data-raw), unless the server refused it, which then stays to be fixed.
     const enter = (input) => {
       if (input.getAttribute("aria-invalid") !== "true" && !isText(input)) input.value = input.dataset.raw || "";
-      setTimeout(() => { if (document.activeElement === input) input.select(); }, 0);
+      // Selecting waits a tick (a click sets its caret after the focus); what was typed in the meantime stays.
+      const shown = input.value;
+      setTimeout(() => { if (document.activeElement === input && input.value === shown) input.select(); }, 0);
     };
 
     // Saving, one field after the other, so the answers arrive in the order of the changes.
