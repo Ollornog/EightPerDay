@@ -81,11 +81,26 @@ authenticator app, or a password alone. Passwords are hashed with Argon2id, fail
 per address, and sessions live in HTTP-only cookies. Behind a sign-in gate, its headers can sign people in instead, but
 only from the trusted proxies.
 
+**Upgrading PostgreSQL.** A new major version of the database image (such as 18 to 19 in `compose.yaml`) does not start
+on the volume of the old one: since PostgreSQL 18 the image keeps each major in its own folder and refuses while the old
+one holds data. Move the data once with dump and restore, then start as usual:
+
+```sh
+docker compose stop
+scripts/upgrade-database.sh <project>_db     # the volume of the service db, see docker volume ls
+docker compose up -d
+```
+
+The script dumps the old cluster with an image of its own version, restores it into the new major in the same volume
+and compares the rows of every table. The old cluster and the dump stay; going back means putting the old image back
+into `compose.yaml`. The script prints how to remove both once all is well.
+
 ## Development
 
 `scripts/check.sh` runs everything: repository hygiene, gofmt, go vet, staticcheck, govulncheck, the tests with the
 race detector, and a browser test in a real Chrome on the screen of a phone. It needs Go, Python 3, the PostgreSQL
-server binaries and Chrome. `scripts/check-image.sh` checks the container image. See [CONTRIBUTING.md](CONTRIBUTING.md).
+server binaries and Chrome. `scripts/check-image.sh` checks the container image and the move of the database from the
+previous PostgreSQL major. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 A change that touches only docs (`README*.md`, `CHANGELOG*.md`, `docs/**.md`, `backlog/**.md`) goes on a branch
 `doku/<topic>`. Its pull request runs the fast check only (hygiene, links, anchors), skips the image check and the audit,
