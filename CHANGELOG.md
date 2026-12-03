@@ -17,6 +17,9 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Changed
 
+- **PostgreSQL 19** (`postgres:19.0-alpine3.24`) in `compose.yaml`, replacing Dependabot's #46. A volume of 18 does not
+  start under 19; move it once with `scripts/upgrade-database.sh` (README, "Upgrading PostgreSQL").
+  `scripts/check-image.sh` removes the anonymous volumes of its containers (they were left behind).
 - `scripts/check-image.sh` accepts the base image of the running container: the process runs as 65532 only, `Europe/Berlin` zone data and the CA bundle are present (the program embeds neither). With that check `docker` joins `AUTO_OEKO`, so Dependabot updates of the base images merge on a green CI. Mutation: an image without zone data, without CA certificates, or a process running as root turns the check red.
 - Test kit synced to 0.81.0. Since kit 0.78 the Go tool module lives in `audit/` instead of `.github/audit/` (GitHub rejects Dependabot gomod updates below `.github/`): `dependabot.yml`, `audit.yml` (`go -C audit …`) and `tests/test_repo.py` follow.
 - Test kit synced to 0.59.1 (fast pre-push); nightly repeat run `nightly-repeat` enabled (CI gets `workflow_call`).
@@ -35,6 +38,12 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Added
 
+- `scripts/upgrade-database.sh` moves the database of `compose.yaml` to a new PostgreSQL major (dump with the old
+  version, restore into the new cluster in the same volume, rows of every table compared; the old cluster stays as the
+  way back). `scripts/check-image.sh` now also moves a database from the previous major (18) to the one of
+  `compose.yaml` and opens a one-time link made before the move. Mutation: without the restore, with the row comparison
+  reading nothing, without the refusal over an existing new cluster, or with the new image on the usual mount, the
+  check turns red.
 - The note of a day of a managed employer says at its field that the organization sees it ("visible to ACME", German
   "sichtbar für ACME"), in the table, the grid, the journal and the week's form without JavaScript (T-17, ADR-4).
 - The start page is one sheet in three views (M-6, T-13 to T-16, ADR-4): every employer of the person in one endless

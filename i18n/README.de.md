@@ -85,6 +85,21 @@ Authenticator-App oder nur ein Passwort. Passwörter werden mit Argon2id gehasht
 gebremst, Sitzungen liegen in HTTP-only-Cookies. Hinter einem Anmelde-Gateway können dessen Kopfzeilen anmelden, aber
 nur von den vertrauten Proxys.
 
+**PostgreSQL aktualisieren.** Eine neue Hauptversion des Datenbank-Abbilds (etwa 18 auf 19 in `compose.yaml`) startet
+nicht auf dem Volume der alten: Seit PostgreSQL 18 legt das Abbild jede Hauptversion in einen eigenen Ordner und
+verweigert den Start, solange die alte Daten hält. Die Daten einmal per Dump und Restore umziehen, dann wie gewohnt
+starten:
+
+```sh
+docker compose stop
+scripts/upgrade-database.sh <projekt>_db     # das Volume des Dienstes db, siehe docker volume ls
+docker compose up -d
+```
+
+Das Skript sichert den alten Cluster mit einem Abbild seiner eigenen Version, spielt ihn in die neue Hauptversion im
+selben Volume ein und vergleicht die Zeilen jeder Tabelle. Alter Cluster und Dump bleiben liegen; zurück geht es, indem
+das alte Abbild wieder in `compose.yaml` steht. Wie beides danach wegkommt, gibt das Skript aus.
+
 ## Entwicklung
 
 `scripts/check.sh` fährt alles: Repository-Hygiene, gofmt, go vet, staticcheck, govulncheck, die Tests mit dem
