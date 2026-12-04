@@ -41,7 +41,7 @@ updates:
         patterns: ["*"]
         update-types: ["patch", "minor"]
   # The base images of the Dockerfile and the database image of compose.yaml. scripts/check-image.sh in the CI accepts
-  # them.
+  # them. For the database image the job check also runs the Go tests against the pinned image (internal/pgtest).
   - package-ecosystem: docker
     directory: /
     cooldown:

@@ -17,6 +17,9 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Changed
 
+- **Go tests run on the postgres major of `compose.yaml`.** `scripts/check.sh` starts the image pinned there and hands it to `internal/pgtest` (`EIGHTPERDAY_TEST_PG_URL`); pgtest fails every database test if the server's major differs from the pin (before, the tests ran on whatever the CI runner had installed, PostgreSQL 16 while production runs 19). Local server binaries still work if they have that major.
+- **Dependabot auto-merge takes `docker_compose` (the postgres image of `compose.yaml`).** `scripts/check-image.sh` and the tests above accept patch, minor and major (including the 18 to 19 dump and restore). The kit holds back risky majors as drafts only for the fleet's own pin PRs, not for Dependabot PRs.
+
 - **PostgreSQL 19** (`postgres:19.0-alpine3.24`) in `compose.yaml`, replacing Dependabot's #46. A volume of 18 does not
   start under 19; move it once with `scripts/upgrade-database.sh` (README, "Upgrading PostgreSQL").
   `scripts/check-image.sh` removes the anonymous volumes of its containers (they were left behind).

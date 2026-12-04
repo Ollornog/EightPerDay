@@ -5,6 +5,11 @@
 // through $PG_BIN or under /usr/lib/postgresql/<version>/bin. Without them the test fails: a skipped database test is
 // not a green one.
 //
+// The server must have the major version of the postgres image pinned in compose.yaml, the one production runs: a
+// different major fails every database test (a test against 16 proves nothing about 19). scripts/check.sh starts that
+// very image and hands its address over in $EIGHTPERDAY_TEST_PG_URL (an administrator URL, any database); then no
+// local binaries are needed and a fresh database is created in it per call.
+//
 // Copied from UnderDoc (internal/db/pgtest, MIT, same author) rather than imported, so the library depends on nothing
 // of the application that embeds it.
 package pgtest
@@ -12,10 +17,13 @@ package pgtest
 import (
 	"context"
 	"fmt"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -30,7 +38,32 @@ var (
 	cluster string // the folder with data and socket
 	failure error
 	count   atomic.Int64
+	remote  string // $EIGHTPERDAY_TEST_PG_URL: a server that already runs (the image of compose.yaml), no local start
 )
+
+// wantedMajor reads the postgres major of compose.yaml (the first `image: postgres:<major>…` line), searching upward
+// from the test's folder to the repository root.
+func wantedMajor() (int, error) {
+	dir, err := os.Getwd()
+	if err != nil {
+		return 0, err
+	}
+	pattern := regexp.MustCompile(`(?m)^\s*image:\s*postgres:(\d+)`)
+	for {
+		if text, err := os.ReadFile(filepath.Join(dir, "compose.yaml")); err == nil {
+			m := pattern.FindSubmatch(text)
+			if m == nil {
+				return 0, fmt.Errorf("compose.yaml names no postgres image")
+			}
+			return strconv.Atoi(string(m[1]))
+		}
+		if parent := filepath.Dir(dir); parent != dir {
+			dir = parent
+			continue
+		}
+		return 0, fmt.Errorf("compose.yaml not found above the test folder")
+	}
+}
 
 func binaries() (string, error) {
 	if dir := os.Getenv("PG_BIN"); dir != "" {
@@ -45,6 +78,9 @@ func binaries() (string, error) {
 }
 
 func start() {
+	if remote = os.Getenv("EIGHTPERDAY_TEST_PG_URL"); remote != "" {
+		return
+	}
 	bin, err := binaries()
 	if err != nil {
 		failure = err
@@ -98,6 +134,18 @@ func URL(t *testing.T) string {
 		t.Fatal(err)
 	}
 	defer func() { _ = admin.Close(context.Background()) }()
+	want, err := wantedMajor()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var num int
+	if err := admin.QueryRow(ctx, "SELECT current_setting('server_version_num')::int").Scan(&num); err != nil {
+		t.Fatal(err)
+	}
+	if got := num / 10000; got != want {
+		t.Fatalf("the test server is PostgreSQL %d, compose.yaml pins %d: the tests must run on the major production runs "+
+			"(scripts/check.sh starts that image; or set EIGHTPERDAY_TEST_PG_URL)", got, want)
+	}
 	if _, err := admin.Exec(ctx, "CREATE DATABASE "+name); err != nil {
 		t.Fatal(err)
 	}
@@ -105,5 +153,14 @@ func URL(t *testing.T) string {
 }
 
 func address(database string) string {
+	if remote != "" {
+		u, err := url.Parse(remote)
+		if err != nil {
+			failure = err
+			return remote
+		}
+		u.Path = "/" + database
+		return u.String()
+	}
 	return "postgres://eightperday@/" + database + "?host=" + strings.ReplaceAll(cluster, "/", "%2F")
 }
