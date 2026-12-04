@@ -18,8 +18,9 @@ Grafiken oder Übersetzungen aus ihnen kopieren oder übertragen, besonders nich
 
 - Arbeite auf einem **Feature-Branch**, nicht auf `main`.
 - Vor dem Push die volle Suite fahren: `scripts/check.sh`. Sie muss **zweimal hintereinander** grün sein. Sie braucht
-  Go, Python 3 und die PostgreSQL-Server-Programme (`initdb`, `pg_ctl`, `postgres`; gefunden über `PG_BIN` oder unter
-  `/usr/lib/postgresql/<version>/bin`).
+  Go, Python 3 und Docker: das Skript startet das in `compose.yaml` gepinnte PostgreSQL-Abbild, die Tests laufen also auf
+  der Major, die produktiv läuft. Ohne Docker genügen Server-Programme genau dieser Major (`initdb`, `pg_ctl`, `postgres`;
+  gefunden über `PG_BIN` oder unter `/usr/lib/postgresql/<version>/bin`); jede andere Major lässt die Datenbanktests scheitern.
 - Doku und `CHANGELOG.md` gehören in **denselben Commit** wie die Änderung, die sie beschreiben.
 - Code, Kommentare, Commits und Doku sind Englisch. Deutsch gibt es nur als Übersetzung.
 - Beispiele nutzen `example.com` und erfundene Namen, nie echte Firmen, Hosts oder Daten.

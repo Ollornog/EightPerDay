@@ -98,8 +98,8 @@ into `compose.yaml`. The script prints how to remove both once all is well.
 ## Development
 
 `scripts/check.sh` runs everything: repository hygiene, gofmt, go vet, staticcheck, govulncheck, the tests with the
-race detector, and a browser test in a real Chrome on the screen of a phone. It needs Go, Python 3, the PostgreSQL
-server binaries and Chrome. `scripts/check-image.sh` checks the container image and the move of the database from the
+race detector, and a browser test in a real Chrome on the screen of a phone. It needs Go, Python 3, Docker (it starts the
+PostgreSQL image pinned in `compose.yaml` for the tests) and Chrome. `scripts/check-image.sh` checks the container image and the move of the database from the
 previous PostgreSQL major. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 A change that touches only docs (`README*.md`, `CHANGELOG*.md`, `docs/**.md`, `backlog/**.md`) goes on a branch

@@ -17,8 +17,9 @@ texts, assets or translations from them, in particular not from projects under t
 
 - Work on a **feature branch**, not on `main`.
 - Run the full suite before you push: `scripts/check.sh`. It must be green **twice in a row**. It needs Go, Python 3
-  and the PostgreSQL server binaries (`initdb`, `pg_ctl`, `postgres`; found through `PG_BIN` or under
-  `/usr/lib/postgresql/<version>/bin`).
+  and Docker: the script starts the PostgreSQL image pinned in `compose.yaml`, so the tests run on the major that
+  production runs. Without Docker, server binaries of that very major (`initdb`, `pg_ctl`, `postgres`; found through
+  `PG_BIN` or under `/usr/lib/postgresql/<version>/bin`) do; any other major fails the database tests.
 - Documentation and `CHANGELOG.md` travel in the **same commit** as the change they describe.
 - Code, comments, commits and docs are in English. German exists as a translation only.
 - Examples use `example.com` and made-up names, never real companies, hosts or data.
