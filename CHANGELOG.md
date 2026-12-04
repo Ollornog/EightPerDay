@@ -13,6 +13,8 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Fixed
 
+- **A nightly-repeat pass no longer displaces the push run of `ci.yml` on main.** nightly-repeat calls `ci.yml` as a reusable workflow, where `github.ref` is the caller's ref too, so both shared the group `ci-refs/heads/main`. GitHub keeps one pending run per group even with `cancel-in-progress: false`, and the second pass replaced the waiting push run, which ended `cancelled` without a job (UnderDoc, 2026-11-26). The group now starts with `github.workflow`, so the nightly passes and the push run wait in separate groups. The repokit check (`wiederholung.warnungen`) no longer warns; with the old group it warns again.
+
 - **A key typed right after a field gets the focus is no longer replaced by the next one.** The sheet selects a field's content one tick after the focus (a click sets its caret later); a key typed before that tick was selected and overwritten by the next (`3v` became `v`). It now selects only if nothing was typed meanwhile. Found through a flaky `TestHalfDaysWithTheKeyboard` on a slow runner; pinned by `TestTypingBeforeTheFocusTickIsKept` (red without the fix).
 
 ### Changed
