@@ -5,7 +5,7 @@
 # also the acceptance test for updates of the base images and of the database image. A database moved from the previous
 # major with scripts/upgrade-database.sh has to keep its rows and a one-time link made before the move.
 #
-#   scripts/check-image.sh        (docker; on the tower: sg docker -c scripts/check-image.sh)
+#   scripts/check-image.sh        (docker; if the docker group is not active in the shell yet: sg docker -c scripts/check-image.sh)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
