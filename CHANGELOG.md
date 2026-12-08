@@ -10,6 +10,10 @@ All notable changes to this project are documented in this file. The format foll
 
 - `.github/CODEOWNERS` names the maintainer as owner of every path. Repository rulesets (no deletion or force-push of the default branch, tags cannot be moved or deleted) are settings, not files.
 
+### Changed
+
+- Contact address is now mail@ollornog.de.
+
 ### Security
 
 - Comments, tests and notes no longer name private infrastructure (a host or a private tool); wording is neutral. No behaviour change.
