@@ -8,7 +8,7 @@
 Please report security problems **privately**, not as a public issue.
 
 - Preferred: GitHub's [private vulnerability reporting](https://github.com/Ollornog/EightPerDay/security/advisories/new)
-- Alternatively by e-mail: eightperday-github@ollornog.de
+- Alternatively by e-mail: mail@ollornog.de
 
 Please include what you did, what you expected and what happened instead, plus the version or commit you
 tested.
