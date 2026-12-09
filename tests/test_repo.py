@@ -93,7 +93,7 @@ check("translations keep the shape of the original", hygiene.pruefe_uebersetzung
 coc = (ROOT / "CODE_OF_CONDUCT.md").read_text(encoding="utf-8")
 r.check("CODE_OF_CONDUCT.md stays pure", coc.startswith("# Contributor Covenant Code of Conduct")
         and not any(x in coc for x in ("<img", "<p align", "Deutsch", "+++")))
-r.check("CODE_OF_CONDUCT.md names the contact", "eightperday-github@ollornog.de" in coc)
+r.check("CODE_OF_CONDUCT.md names the contact", "mail@ollornog.de" in coc)
 
 # ---- Go variant of the kit
 check("check tools pinned in audit/go.mod", golang.pruefe_go_werkzeuge(str(ROOT)))
