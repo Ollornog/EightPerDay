@@ -12,6 +12,7 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Changed
 
+- `web/assets/licenses/THIRD-PARTY.txt` names the Go modules without their versions, so a dependency version bump (Dependabot) no longer needs the file regenerated; the check still fails on a new or removed module and on a changed license text.
 - Contact address is now mail@ollornog.de.
 
 ### Security
