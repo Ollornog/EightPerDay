@@ -48,6 +48,7 @@ check("only neutral addresses", hygiene.pruefe_adressen(str(ROOT), FILES, POLICY
     r"tailwindcss\.com",  # the license comment in the compiled style pack of C22
     r"scripts\.sil\.org",  # the license text of the font, which has to stay unchanged
     r"golang\.org", r"www\.apache\.org",  # license texts of Go modules, shipped unchanged (web/assets/licenses/THIRD-PARTY.txt)
+    r"docs\.renovatebot\.com",  # the $schema of .github/renovate.json, from the kit template
 ]))
 # Reviewed by hand, not generated: a list that follows along would wave the next real customer name through.
 check("no unknown bare hostnames", hygiene.pruefe_blanke_adressen(str(ROOT), FILES, POLICY, grundstock=[

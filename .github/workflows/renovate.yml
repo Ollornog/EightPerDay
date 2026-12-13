@@ -1,0 +1,83 @@
+name: renovate
+
+# Renovate, run by this workflow, for what Dependabot cannot do (config and reasons: .github/renovate.json). Kit template
+# (Go variant, todo @1bba2c): `repokit sync` writes it only if missing, then it belongs to the repo. tests/_kit/golang.py
+# checks the parts the go-toolchain group needs: the triggers, the runner, the Docker Hub page limit.
+#
+# `docker run` and no renovatebot/github-action: the action only starts this image; here it is pinned by tag AND digest,
+# and Renovate moves it itself (group renovate, Mondays). From Docker Hub: there it has a release date (minimumReleaseAge
+# works), and the index digest is the same as on the project's GitHub registry (measured for 45.15.3 on 2026-12-13).
+#
+# TOKEN: the short-lived token of the auto-merge app (secret AUTOMERGE_APP_KEY, variable AUTOMERGE_APP_CLIENT_ID), the
+# same as dependabot-auto-merge.yml. A pull request opened with the workflow token would start no CI ("events triggered by
+# the GITHUB_TOKEN will not create a new workflow run"). Issues: Renovate reads them at the start. Checks and statuses
+# (read): the state of the CI for its automerge.
+#
+# AUTOMERGE: Renovate merges by itself once every check of the head is green. The trigger workflow_run names EVERY
+# required workflow (the `name:` of each workflow in `required_workflows` of dependabot-auto-merge.yml): the last one
+# to finish starts the run that merges, instead of the next daily run. The auto-merge workflow takes no renovate/ branch
+# (only dependabot/).
+#
+# RUNNER: like dependabot-auto-merge.yml — ubuntu-latest in a public repository, self-hosted in a private one.
+#
+# No checkout, no pull request code: Renovate clones the default branch itself through the API.
+"on":  # zizmor: ignore[dangerous-triggers] -- no checkout, no PR code; only renovate/* branches of this repository
+  # GitHub cron is UTC: 03:17 UTC is 04:17 or 05:17 in Berlin.
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["ci", "audit"]
+    types: [completed]
+
+permissions: {}
+
+# One run at a time: Renovate must not push branches twice at once.
+concurrency:
+  group: renovate
+  cancel-in-progress: false
+
+jobs:
+  renovate:
+    if: >
+      github.event_name != 'workflow_run' || (
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        startsWith(github.event.workflow_run.head_branch, 'renovate/'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions: {}
+    env:
+      RENOVATE_IMAGE: renovate/renovate:45.15.3@sha256:f4c70585410bf5dde200c00985dd518991257dad21d55e455e071269a0fbe726
+    steps:
+      - name: Get the app token (this repository only, only these rights)
+        id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
+        with:
+          client-id: ${{ vars.AUTOMERGE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.AUTOMERGE_APP_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-workflows: write
+          permission-issues: write
+          permission-checks: read
+          permission-statuses: read
+      - name: Renovate
+        env:
+          RENOVATE_TOKEN: ${{ steps.app.outputs.token }}
+          RENOVATE_REPOSITORIES: ${{ github.repository }}
+        # The token goes into the container by name (-e RENOVATE_TOKEN), never as a value on the command line.
+        # RENOVATE_DOCKER_MAX_PAGES=10: Docker Hub answers anonymous tag pages only up to 1000 results; beyond that
+        # Renovate drops all Hub data, no release has a date, and with minimumReleaseAge every golang update stays
+        # pending (measured 2026-11-23). The newest 1000 carry the dates.
+        run: |
+          docker run --rm \
+            -e RENOVATE_TOKEN -e RENOVATE_REPOSITORIES \
+            -e RENOVATE_PLATFORM=github \
+            -e RENOVATE_ONBOARDING=false \
+            -e RENOVATE_REQUIRE_CONFIG=required \
+            -e RENOVATE_PLATFORM_COMMIT=enabled \
+            -e RENOVATE_DOCKER_MAX_PAGES=10 \
+            -e "RENOVATE_GIT_AUTHOR=ollornog-auto-merge[bot] <341139441+ollornog-auto-merge[bot]@users.noreply.github.com>" \
+            -e LOG_LEVEL=info \
+            "$RENOVATE_IMAGE"
