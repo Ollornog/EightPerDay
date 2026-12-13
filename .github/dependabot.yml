@@ -51,6 +51,9 @@ updates:
       interval: weekly
     commit-message:
       prefix: "deps"
+    # The golang build image moves with the toolchain line of go.mod in one Renovate pull request (.github/renovate.json).
+    ignore:
+      - dependency-name: "golang"
   - package-ecosystem: docker-compose
     directory: /
     cooldown:

@@ -12,6 +12,7 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Changed
 
+- The Go toolchain moves by itself: Renovate (`.github/renovate.json`, `.github/workflows/renovate.yml`) raises the `toolchain` line of every `go.mod` and the golang build image in one pull request, which merges once the required workflows are green; Dependabot ignores the golang image. Dependabot never raises the `toolchain` line.
 - `web/assets/licenses/THIRD-PARTY.txt` names the Go modules without their versions, so a dependency version bump (Dependabot) no longer needs the file regenerated; the check still fails on a new or removed module and on a changed license text.
 - Contact address is now mail@ollornog.de.
 
