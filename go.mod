@@ -2,7 +2,7 @@ module github.com/Ollornog/EightPerDay
 
 go 1.27
 
-toolchain go1.27.4
+toolchain go1.27.5
 
 require (
 	github.com/go-webauthn/webauthn v0.18.2
