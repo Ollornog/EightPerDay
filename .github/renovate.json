@@ -8,7 +8,9 @@
     "(.github/dependabot.yml). Everything else of gomod and dockerfile stays with Dependabot (the first rule switches it",
     "off here). Acceptance: the required workflows build and test with the new toolchain (setup-go reads the toolchain",
     "line, the image check builds the Dockerfile); Renovate merges by itself once every check is green",
-    "(automerge, not the platform's). tests/_kit/golang.py checks that the rules stay as written.",
+    "(automerge, not the platform's). No waiting period for this group (`minimumReleaseAge: 0 days`, PO 2026-12-13): Go point",
+    "releases are security fixes and govulncheck stays red until the toolchain moves (GO-2026-7052 lay for two days);",
+    "the required checks still decide. tests/_kit/golang.py checks that the rules stay as written.",
     "This file belongs to the repo once created (repokit sync writes it only if missing): add own managers below."
   ],
   "enabledManagers": [
@@ -56,7 +58,7 @@
       "enabled": true,
       "groupName": "go-toolchain",
       "groupSlug": "go-toolchain",
-      "minimumReleaseAge": "3 days",
+      "minimumReleaseAge": "0 days",
       "schedule": [
         "at any time"
       ],
@@ -75,7 +77,7 @@
       "enabled": true,
       "groupName": "go-toolchain",
       "groupSlug": "go-toolchain",
-      "minimumReleaseAge": "3 days",
+      "minimumReleaseAge": "0 days",
       "schedule": [
         "at any time"
       ],
