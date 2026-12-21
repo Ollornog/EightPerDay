@@ -48,7 +48,7 @@ jobs:
     timeout-minutes: 30
     permissions: {}
     env:
-      RENOVATE_IMAGE: renovate/renovate:45.15.3@sha256:f4c70585410bf5dde200c00985dd518991257dad21d55e455e071269a0fbe726
+      RENOVATE_IMAGE: renovate/renovate:45.41.4@sha256:c1d81eec161a2628f7f8cec16a437cd694e34b7948b21f882761ede8ddfe3abe
     steps:
       - name: Get the app token (this repository only, only these rights)
         id: app
