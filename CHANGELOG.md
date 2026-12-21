@@ -6,10 +6,6 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
-### Added — CODEOWNERS
-
-- `.github/CODEOWNERS` names the maintainer as owner of every path. Repository rulesets (no deletion or force-push of the default branch, tags cannot be moved or deleted) are settings, not files.
-
 ### Changed
 
 - The Go toolchain group `go-toolchain` has no waiting period any more (`minimumReleaseAge: 0 days` in `.github/renovate.json`, kit template since 0.99.0): Go point releases are security fixes, and govulncheck stays red until the toolchain moves. The required checks still decide.
