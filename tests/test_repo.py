@@ -48,6 +48,7 @@ check("only neutral addresses", hygiene.pruefe_adressen(str(ROOT), FILES, POLICY
     r"tailwindcss\.com",  # the license comment in the compiled style pack of C22
     r"scripts\.sil\.org",  # the license text of the font, which has to stay unchanged
     r"golang\.org", r"www\.apache\.org",  # license texts of Go modules, shipped unchanged (web/assets/licenses/THIRD-PARTY.txt)
+    r"docs\.renovatebot\.com",  # the $schema of .github/renovate.json, from the kit template
 ]))
 # Reviewed by hand, not generated: a list that follows along would wave the next real customer name through.
 check("no unknown bare hostnames", hygiene.pruefe_blanke_adressen(str(ROOT), FILES, POLICY, grundstock=[
@@ -93,7 +94,7 @@ check("translations keep the shape of the original", hygiene.pruefe_uebersetzung
 coc = (ROOT / "CODE_OF_CONDUCT.md").read_text(encoding="utf-8")
 r.check("CODE_OF_CONDUCT.md stays pure", coc.startswith("# Contributor Covenant Code of Conduct")
         and not any(x in coc for x in ("<img", "<p align", "Deutsch", "+++")))
-r.check("CODE_OF_CONDUCT.md names the contact", "eightperday-github@ollornog.de" in coc)
+r.check("CODE_OF_CONDUCT.md names the contact", "mail@ollornog.de" in coc)
 
 # ---- Go variant of the kit
 check("check tools pinned in audit/go.mod", golang.pruefe_go_werkzeuge(str(ROOT)))

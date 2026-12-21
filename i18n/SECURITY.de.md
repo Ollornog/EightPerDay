@@ -8,7 +8,7 @@
 Sicherheitsprobleme bitte **vertraulich** melden, nicht als öffentliches Issue.
 
 - Bevorzugt: GitHubs [vertrauliche Schwachstellenmeldung](https://github.com/Ollornog/EightPerDay/security/advisories/new)
-- Alternativ per E-Mail: eightperday-github@ollornog.de
+- Alternativ per E-Mail: mail@ollornog.de
 
 Bitte beschreiben, was du getan hast, was du erwartet hast und was stattdessen passiert ist, dazu die getestete
 Version oder den Commit.

@@ -1,0 +1,104 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": [
+    "Renovate moves only what Dependabot cannot: the Go toolchain (kit template, Go variant, todo @1bba2c). Dependabot never",
+    "raises the `toolchain` line of go.mod (dependabot-core #13520), so a Go security release (GO-2026-7052) left",
+    "govulncheck red until someone raised it by hand. Group go-toolchain: the `toolchain` line of every go.mod and the",
+    "golang build image of every Dockerfile in ONE pull request, so both move together; Dependabot ignores the golang image",
+    "(.github/dependabot.yml). Everything else of gomod and dockerfile stays with Dependabot (the first rule switches it",
+    "off here). Acceptance: the required workflows build and test with the new toolchain (setup-go reads the toolchain",
+    "line, the image check builds the Dockerfile); Renovate merges by itself once every check is green",
+    "(automerge, not the platform's). No waiting period for this group (`minimumReleaseAge: 0 days`, PO 2026-12-13): Go point",
+    "releases are security fixes and govulncheck stays red until the toolchain moves (GO-2026-7052 lay for two days);",
+    "the required checks still decide. tests/_kit/golang.py checks that the rules stay as written.",
+    "This file belongs to the repo once created (repokit sync writes it only if missing): add own managers below."
+  ],
+  "enabledManagers": [
+    "gomod",
+    "dockerfile",
+    "custom.regex"
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "The Renovate image of the workflow (tag and digest): Renovate moves itself.",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/renovate\\.yml$/"
+      ],
+      "matchStrings": [
+        "RENOVATE_IMAGE: (?<depName>renovate/renovate):(?<currentValue>[^@\\s]+)@(?<currentDigest>sha256:[0-9a-f]{64})"
+      ],
+      "datasourceTemplate": "docker"
+    }
+  ],
+  "dependencyDashboard": false,
+  "prHourlyLimit": 0,
+  "prConcurrentLimit": 3,
+  "labels": [
+    "dependencies"
+  ],
+  "commitMessagePrefix": "deps:",
+  "packageRules": [
+    {
+      "description": "gomod and dockerfile: only the go-toolchain group below, the rest stays with Dependabot.",
+      "matchManagers": [
+        "gomod",
+        "dockerfile"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "The toolchain line of every go.mod (datasource golang-version, release date from the Go repository).",
+      "matchManagers": [
+        "gomod"
+      ],
+      "matchDepTypes": [
+        "toolchain"
+      ],
+      "enabled": true,
+      "groupName": "go-toolchain",
+      "groupSlug": "go-toolchain",
+      "minimumReleaseAge": "0 days",
+      "schedule": [
+        "at any time"
+      ],
+      "automerge": true,
+      "automergeType": "pr",
+      "platformAutomerge": false
+    },
+    {
+      "description": "The golang build image of every Dockerfile, tag and digest, in the same group.",
+      "matchManagers": [
+        "dockerfile"
+      ],
+      "matchDepNames": [
+        "golang"
+      ],
+      "enabled": true,
+      "groupName": "go-toolchain",
+      "groupSlug": "go-toolchain",
+      "minimumReleaseAge": "0 days",
+      "schedule": [
+        "at any time"
+      ],
+      "automerge": true,
+      "automergeType": "pr",
+      "platformAutomerge": false
+    },
+    {
+      "description": "The image of Renovate itself, Mondays; the date comes from Docker Hub (packageNameTemplate).",
+      "matchFileNames": [
+        ".github/workflows/renovate.yml"
+      ],
+      "groupName": "renovate",
+      "groupSlug": "renovate",
+      "minimumReleaseAge": "3 days",
+      "schedule": [
+        "* * * * 1"
+      ],
+      "automerge": true,
+      "automergeType": "pr",
+      "platformAutomerge": false
+    }
+  ]
+}
